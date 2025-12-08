@@ -10,6 +10,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { SortableTableHead } from '@/components/ui/sortable-table-head';
+import { useTableSort } from '@/hooks/use-table-sort';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -40,6 +42,7 @@ interface LeadsTableProps {
 
 export function LeadsTable({ leads, page, totalPages, total }: LeadsTableProps) {
   const router = useRouter();
+  const { sortedData, sortState, handleSort } = useTableSort(leads);
 
   return (
     <div className="space-y-4">
@@ -47,26 +50,75 @@ export function LeadsTable({ leads, page, totalPages, total }: LeadsTableProps) 
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Owner</TableHead>
-              <TableHead>State</TableHead>
+              <SortableTableHead
+                column="property.ownerName"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Owner
+              </SortableTableHead>
+              <SortableTableHead
+                column="property.state"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                State
+              </SortableTableHead>
               <TableHead>Source</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Priority</TableHead>
-              <TableHead>Value</TableHead>
-              <TableHead>Potential Fee</TableHead>
-              <TableHead>Created</TableHead>
+              <SortableTableHead
+                column="status"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Status
+              </SortableTableHead>
+              <SortableTableHead
+                column="priority"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Priority
+              </SortableTableHead>
+              <SortableTableHead
+                column="estimatedValue"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Value
+              </SortableTableHead>
+              <SortableTableHead
+                column="potentialFee"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Potential Fee
+              </SortableTableHead>
+              <SortableTableHead
+                column="createdAt"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Created
+              </SortableTableHead>
               <TableHead className="w-12"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {leads.length === 0 ? (
+            {sortedData.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
                   No leads found. Create leads from the Properties page.
                 </TableCell>
               </TableRow>
             ) : (
-              leads.map((lead) => (
+              sortedData.map((lead) => (
                 <TableRow key={lead.id}>
                   <TableCell>
                     <Link href={`/leads/${lead.id}`} className="hover:underline">

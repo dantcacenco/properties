@@ -10,6 +10,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { SortableTableHead } from '@/components/ui/sortable-table-head';
+import { useTableSort } from '@/hooks/use-table-sort';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { formatCurrency, formatDate, claimStatusLabels, claimStatusColors } from '@/lib/utils';
@@ -25,6 +27,7 @@ interface ClaimsTableProps {
 
 export function ClaimsTable({ claims, page, totalPages, total }: ClaimsTableProps) {
   const router = useRouter();
+  const { sortedData, sortState, handleSort } = useTableSort(claims);
 
   return (
     <div className="space-y-4">
@@ -32,25 +35,81 @@ export function ClaimsTable({ claims, page, totalPages, total }: ClaimsTableProp
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Claim #</TableHead>
-              <TableHead>Lead</TableHead>
-              <TableHead>State</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Filed</TableHead>
-              <TableHead>Approved Amount</TableHead>
-              <TableHead>Our Fee</TableHead>
-              <TableHead>Payment Date</TableHead>
+              <SortableTableHead
+                column="claimNumber"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Claim #
+              </SortableTableHead>
+              <SortableTableHead
+                column="property.ownerName"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Lead
+              </SortableTableHead>
+              <SortableTableHead
+                column="state"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                State
+              </SortableTableHead>
+              <SortableTableHead
+                column="status"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Status
+              </SortableTableHead>
+              <SortableTableHead
+                column="filedDate"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Filed
+              </SortableTableHead>
+              <SortableTableHead
+                column="approvedAmount"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Approved Amount
+              </SortableTableHead>
+              <SortableTableHead
+                column="ourFeeAmount"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Our Fee
+              </SortableTableHead>
+              <SortableTableHead
+                column="paymentReceivedDate"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Payment Date
+              </SortableTableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {claims.length === 0 ? (
+            {sortedData.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
                   No claims found. Claims are created from leads with signed contracts.
                 </TableCell>
               </TableRow>
             ) : (
-              claims.map((claim) => (
+              sortedData.map((claim) => (
                 <TableRow key={claim.id}>
                   <TableCell className="font-mono">
                     {claim.claimNumber || `#${claim.id}`}

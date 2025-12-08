@@ -11,6 +11,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { SortableTableHead } from '@/components/ui/sortable-table-head';
+import { useTableSort } from '@/hooks/use-table-sort';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -30,6 +32,7 @@ export function ContactsTable({ contacts, page, totalPages, total }: ContactsTab
   const router = useRouter();
   const searchParams = useSearchParams();
   const [searchValue, setSearchValue] = useState(searchParams.get('search') || '');
+  const { sortedData, sortState, handleSort } = useTableSort(contacts);
 
   const handleSearch = () => {
     const params = new URLSearchParams();
@@ -58,25 +61,67 @@ export function ContactsTable({ contacts, page, totalPages, total }: ContactsTab
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Phone</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Location</TableHead>
+              <SortableTableHead
+                column="lastName"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Name
+              </SortableTableHead>
+              <SortableTableHead
+                column="contactType"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Type
+              </SortableTableHead>
+              <SortableTableHead
+                column="phone"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Phone
+              </SortableTableHead>
+              <SortableTableHead
+                column="email"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Email
+              </SortableTableHead>
+              <SortableTableHead
+                column="city"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Location
+              </SortableTableHead>
               <TableHead>Lead</TableHead>
-              <TableHead>Created</TableHead>
+              <SortableTableHead
+                column="createdAt"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Created
+              </SortableTableHead>
               <TableHead className="w-12">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {contacts.length === 0 ? (
+            {sortedData.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
                   No contacts found.
                 </TableCell>
               </TableRow>
             ) : (
-              contacts.map((contact) => (
+              sortedData.map((contact) => (
                 <TableRow key={contact.id}>
                   <TableCell>
                     <div className="flex items-center gap-2">

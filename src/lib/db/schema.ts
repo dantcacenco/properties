@@ -111,11 +111,15 @@ export const contacts = sqliteTable('contacts', {
   city: text('city'),
   state: text('state'),
   zip: text('zip'),
-  // Social profiles
+  // Verified social profiles (confirmed by user)
   linkedinUrl: text('linkedin_url'),
   facebookUrl: text('facebook_url'),
   instagramUrl: text('instagram_url'),
   tiktokUrl: text('tiktok_url'),
+  // Potential social profiles (auto-discovered, JSON arrays)
+  potentialInstagramUrls: text('potential_instagram_urls'),
+  potentialFacebookUrls: text('potential_facebook_urls'),
+  socialProfilesCheckedAt: text('social_profiles_checked_at'),
   // Research metadata
   lastResearchedAt: text('last_researched_at'),
   researchNotes: text('research_notes'),

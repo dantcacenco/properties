@@ -10,6 +10,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { SortableTableHead } from '@/components/ui/sortable-table-head';
+import { useTableSort } from '@/hooks/use-table-sort';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -40,6 +42,7 @@ export function PropertiesTable({ properties, page, totalPages, total }: Propert
   const router = useRouter();
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [isPending, startTransition] = useTransition();
+  const { sortedData, sortState, handleSort } = useTableSort(properties);
 
   const toggleSelect = (id: number) => {
     const newSet = new Set(selectedIds);
@@ -111,25 +114,67 @@ export function PropertiesTable({ properties, page, totalPages, total }: Propert
                   onCheckedChange={toggleSelectAll}
                 />
               </TableHead>
-              <TableHead>Owner</TableHead>
-              <TableHead>State</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Value</TableHead>
+              <SortableTableHead
+                column="ownerName"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Owner
+              </SortableTableHead>
+              <SortableTableHead
+                column="state"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                State
+              </SortableTableHead>
+              <SortableTableHead
+                column="propertyType"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Type
+              </SortableTableHead>
+              <SortableTableHead
+                column="reportedValue"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Value
+              </SortableTableHead>
               <TableHead>Est. Fee</TableHead>
-              <TableHead>Holder</TableHead>
-              <TableHead>Reported</TableHead>
+              <SortableTableHead
+                column="holderName"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Holder
+              </SortableTableHead>
+              <SortableTableHead
+                column="dateReported"
+                currentColumn={sortState.column}
+                direction={sortState.direction}
+                onSort={handleSort}
+              >
+                Reported
+              </SortableTableHead>
               <TableHead className="w-12"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {properties.length === 0 ? (
+            {sortedData.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
                   No properties found. Try adjusting your filters or run a scraper.
                 </TableCell>
               </TableRow>
             ) : (
-              properties.map((property) => {
+              sortedData.map((property) => {
                 const feeInfo = calculateFee(property.state, property.reportedValue || 0);
                 const scEligible = property.state === 'SC' ? isSCPropertyEligible(property.dateReported) : true;
                 const scEligibilityDate = property.state === 'SC' ? getSCEligibilityDate(property.dateReported) : null;

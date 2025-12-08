@@ -92,20 +92,42 @@ function mapPropertyType(relation: string): string {
 }
 
 async function importData() {
-  // Find the most recent scraped file
+  // Find the most recent scraped file - check wealthy-families first, then nc-full
   const scrapedDir = path.join(process.cwd(), 'data', 'scraped');
-  const files = fs.readdirSync(scrapedDir)
-    .filter(f => f.endsWith('.json') && f.startsWith('nc-full'))
-    .sort()
-    .reverse();
 
-  if (files.length === 0) {
-    console.log('No scraped data files found!');
-    return;
+  // Check command line arg for specific file
+  const specificFile = process.argv[2];
+  let latestFile: string;
+
+  if (specificFile) {
+    latestFile = path.join(scrapedDir, specificFile);
+    if (!fs.existsSync(latestFile)) {
+      console.log(`File not found: ${specificFile}`);
+      return;
+    }
+  } else {
+    // Auto-detect: prefer wealthy-families, then nc-full
+    const wealthyFiles = fs.readdirSync(scrapedDir)
+      .filter(f => f.endsWith('.json') && f.startsWith('wealthy-families'))
+      .sort()
+      .reverse();
+
+    const ncFullFiles = fs.readdirSync(scrapedDir)
+      .filter(f => f.endsWith('.json') && f.startsWith('nc-full'))
+      .sort()
+      .reverse();
+
+    const files = [...wealthyFiles, ...ncFullFiles];
+
+    if (files.length === 0) {
+      console.log('No scraped data files found!');
+      return;
+    }
+
+    latestFile = path.join(scrapedDir, files[0]);
   }
 
-  const latestFile = path.join(scrapedDir, files[0]);
-  console.log(`\nImporting from: ${files[0]}\n`);
+  console.log(`\nImporting from: ${path.basename(latestFile)}\n`);
 
   const rawData = JSON.parse(fs.readFileSync(latestFile, 'utf-8'));
   console.log(`Found ${rawData.length} records to import\n`);
